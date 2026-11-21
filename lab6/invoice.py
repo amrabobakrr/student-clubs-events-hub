@@ -6,6 +6,13 @@ class RegularPolicy:
         return hours * FEE_PER_HOUR
 
 
+class SiblingPolicy(RegularPolicy):
+    DISCOUNT = 0.25
+
+    def fee(self, hours):
+        return super().fee(hours) * (1 - self.DISCOUNT)
+
+
 class ScholarshipPolicy:
     def fee(self, hours):
         return hours * FEE_PER_HOUR * 0.5
@@ -21,6 +28,7 @@ class InternationalPolicy:
 
 POLICIES = {
     "regular": RegularPolicy(),
+    "sibling": SiblingPolicy(),
     "scholarship": ScholarshipPolicy(),
     "international": InternationalPolicy(),
 }
