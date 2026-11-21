@@ -4,3 +4,4 @@ __pycache__/
 .coverage
 htmlcov/
 *.py[cod]
+/lab7- code/
