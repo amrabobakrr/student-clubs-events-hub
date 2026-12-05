@@ -36,16 +36,19 @@ Verification run from that staging directory on 2026-12-06:
 
 The event rule to explain is: approved events with no free seats put new RSVPs into a waitlist; when a confirmed attendee cancels, the earliest waiting attendee is promoted and notified.
 
-## Important evidence gaps (do not invent)
+## Jira state and important evidence gaps (do not invent)
 
-- The live Jira board was inspected earlier: 15 issues exist, but Sprint 1's four issues were all To Do; 11 were in backlog; no Sprint 2–4 were present. This does not establish completed delivery Sprints or historical velocity. The attached `docs/week4/forecast.md` explicitly describes a scenario forecast, not measured velocity.
+- The live Jira board now has Sprints 1–4 and a goal on each. Sprint 1 has 4 issues / 9 points, all To Do; 11 issues / 36 points remain in backlog. Sprints 2–4 currently have goals but **no issues assigned**. Sprint goals are planning text, not evidence that the Sprints happened. A current full-board screenshot is `docs/project/jira-board-sprints.png`.
+- Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. Assign candidate backlog issues to future Sprints only after the team agrees; do not invent dates. The attached `docs/week4/forecast.md` explicitly describes a scenario forecast, not measured velocity.
 - Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. The practical next Jira work is to agree and create Sprint 2–4 with goals and story scope, then use genuine work/status data. Existing S1 details need review against actual progress.
 - `docs/project/feedback.md` is a blank evidence template. The team must collect and record feedback from at least 3 real users; derive at least 2 stories from findings and demonstrate delivery in Sprint 4.
 - `docs/project/definition-of-done.md`, `docs/project/demo-run-sheet.md`, and `docs/project/ai-log.md` are drafted. The team must review/adopt the DoD, record genuine Sprint 4 retro actions, rehearse the actual public demo, and keep the AI log accurate.
 - Each of the five members must make and explain their own real commit/PR. Never attribute another person's work to a member. The current inner repo history belongs to Amr and concerns Lab 6 only; this implementation has not yet been pushed.
 - The evaluation form at `D:\ECU\Level 4 first semester\Agile\agile-team-amr\Practical_Discussion_Evaluation_Form_Agile_SET312.pdf` requires team/group number, IDs, date, venue/time, repository URL, deployed URL and Jira link. IDs, group/team number and event details were not supplied. Leave Present, Parts A/B/C and examiner sign-off blank before the discussion as instructed by the lecturer.
 - GitHub write access was previously denied under the `amr7272` identity (403); user chose to switch to a write-enabled account, but access has not been verified. No credentials should be requested or written into files.
+- Commit `60182af` (`Build student clubs and events hub`) is in the nested local repository under Amr's configured identity. `git push -u origin main` was attempted and rejected: GitHub still authenticated as `amr7272`, which lacks write permission to `amrabobakrr/student-clubs-events-hub` (403). After the user signs Git Credential Manager into the authorized GitHub account, retry `git push -u origin main`.
 - No deployed public URL or `v1.0` tag exists yet. Do not create a release tag until CI, Docker/deployment and the release checks are actually green.
+- Week 4 contains the digital `story-map.svg` with a labeled MVP line, but no real `story-map-photo.jpg`; team must take the actual workshop/map photo if the instructor still requires it.
 
 ## Repository layout and safe copy
 
