@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: student-clubs-events-hub
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_FILE
+        value: /tmp/student-clubs-hub/data.json
+      - key: SESSION_SECRET
+        generateValue: true

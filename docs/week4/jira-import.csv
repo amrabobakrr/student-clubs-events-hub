@@ -1,0 +1,83 @@
+Issue Type,Summary,Description,Priority,Story Points
+Story,"View club page and description","As a student, I want to view a club page with its description so that I can decide whether it interests me.
+
+Acceptance criteria:
+- Given a club exists, when a student opens it, then its name and description are displayed.
+- Given an unknown club identifier, when a student opens its page, then a not-found message is shown.",Highest,3
+Story,"Browse upcoming approved events","As a student, I want to see upcoming approved events so that I can find activities to attend.
+
+Acceptance criteria:
+- Given approved future events exist, when a student opens the event list, then those events are shown in date order.
+- Given an event is rejected or pending, when the public list is opened, then the event is absent.
+- Given no approved future events exist, then an empty-state message is shown.",Highest,2
+Story,"Submit event for review","As a club admin, I want to submit an event with its title, description, date, venue and capacity so that it can be reviewed.
+
+Acceptance criteria:
+- Given valid required fields and a future date, when submitted by a club admin, then a pending event is created.
+- Given a required field is missing or capacity is not positive, then validation identifies it and no event is created.
+- Given the submitter is not a club admin, then access is denied.",Highest,3
+Story,"Approve or reject submitted event","As a Student Affairs officer, I want to approve or reject a submitted event so that unsuitable or conflicting events are not published.
+
+Acceptance criteria:
+- Given an event is pending, when an authorised officer approves it, then its status becomes approved.
+- Given an event is pending, when an authorised officer rejects it, then it remains unpublished.
+- Given a non-officer attempts a decision, then it is denied and the status is unchanged.",Highest,3
+Story,"Publish approved events only","As a student, I want only approved events to appear as published events so that I can trust the event listing.
+
+Acceptance criteria:
+- Given approved and pending events exist, when the public list is viewed, then only approved events appear.
+- Given an approved event is cancelled, then it is no longer available for RSVP.",Highest,2
+Story,"RSVP when a seat is available","As a student, I want to RSVP when an event has a free seat so that my place is reserved.
+
+Acceptance criteria:
+- Given an approved event has a free seat and the student has no RSVP, when they RSVP, then status is confirmed and free seats decrease by one.
+- Given the student already has a confirmed RSVP, then no duplicate is created and the count does not change.
+- Given an event is not approved, then RSVP is rejected.",Highest,3
+Story,"Join waiting list when event is full","As a student, I want to join the waiting list when an event is full so that I can take a place if one opens.
+
+Acceptance criteria:
+- Given an approved event has zero free seats, when a student RSVPs, then they get waiting-list status and confirmed seats do not exceed capacity.
+- Given the student already has an active RSVP, then no duplicate entry is created.",Highest,3
+Story,"Promote first waiting student after cancellation","As a waiting student, I want the first waiting-list place to be promoted after a confirmed attendee cancels so that seats are allocated fairly.
+
+Acceptance criteria:
+- Given a confirmed attendee cancels and the wait list is non-empty, then the earliest waiting entry becomes confirmed and later entries keep order.
+- Given the wait list is empty, then one seat becomes available.
+- Given a waiting student cancels, then their entry is removed and no other student is promoted solely because of this cancellation.
+- Given the same cancellation is repeated, then there is no second promotion or extra seat.",Highest,5
+Story,"View My Events","As a student, I want to see my confirmed and waiting-list events in My Events so that I can keep track of my plans.
+
+Acceptance criteria:
+- Given the student has confirmed and waiting-list RSVPs, when My Events is opened, then events show their current RSVP status.
+- Given another student has an RSVP, then it is not shown to this student.",Highest,3
+Story,"Edit or cancel own event","As a club admin, I want to edit or cancel my submitted event so that I can correct details or communicate a change before it takes place.
+
+Acceptance criteria:
+- Given an admin owns a pending event, when valid details are saved, then the revised details appear.
+- Given a different admin attempts to edit it, then the action is denied.
+- Given the owner cancels an event, then students can no longer RSVP.",Highest,3
+Story,"Filter events by club","As a student, I want to filter events by club so that I can focus on clubs I follow.
+
+Acceptance criteria:
+- Given events from multiple clubs are listed, when a club filter is selected, then only that club's approved upcoming events remain visible.
+- Given no event matches, then an empty-state message appears.",High,2
+Story,"See event details and remaining seats","As a student, I want to see each event's date, venue and remaining seats so that I can decide whether to RSVP.
+
+Acceptance criteria:
+- Given an approved event is listed, then date, venue and remaining confirmed seats are shown.
+- Given the event is full, remaining seats show zero and the student can identify that RSVP joins the wait list.",High,2
+Story,"Record event check-in","As an officer, I want to mark a confirmed attendee as checked in so that attendance can be recorded at the door.
+
+Acceptance criteria:
+- Given a student has a confirmed RSVP, when an authorised officer checks them in, then attendance is recorded once.
+- Given a student has no confirmed RSVP, then attendance is not recorded.",Medium,5
+Story,"Request club membership","As a student, I want to request membership in a club so that its admins can review my request.
+
+Acceptance criteria:
+- Given the student is not a member and has no pending request, when they request membership, then one pending request is recorded.
+- Given a duplicate request is submitted, then no second pending request is created.",Medium,3
+Story,"Send event reminder","As a student with a confirmed RSVP, I want a reminder before the event so that I do not forget to attend.
+
+Acceptance criteria:
+- Given a student has a confirmed RSVP and reminder time is reached, then one reminder is sent for the event.
+- Given a student is only wait-listed, then no confirmed-attendee reminder is sent.",Medium,3

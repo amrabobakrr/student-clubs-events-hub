@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Student Clubs and Events Hub story map</title>
+  <desc id="desc">Digital story map with student journey activities, prioritized stories, and an MVP release line.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#172b4d}.title{font-size:38px;font-weight:750}.sub{font-size:18px;fill:#52627a}.label{font-size:20px;font-weight:700}.story{font-size:16px;font-weight:600}.id{font-size:13px;font-weight:700;fill:#52627a}.small{font-size:14px;fill:#52627a}.head{fill:#102a43}.mvp{fill:#e5f4ea;stroke:#67a77a;stroke-width:1.5}.stretch{fill:#f2f4f7;stroke:#c5ccd5;stroke-width:1.5}.must{fill:#fff;stroke:#8db59a;stroke-width:1.5}.line{stroke:#d7dee8;stroke-width:2}.tag{font-size:14px;font-weight:700;fill:#14532d}
+    </style>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#16324f" flood-opacity=".10"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#f7f9fc"/>
+  <text x="70" y="76" class="title">Student Clubs &amp; Events Hub</text>
+  <text x="70" y="111" class="sub">Story map · Student journey from discovery to attending · Candidate release scope</text>
+  <rect x="70" y="145" width="1460" height="54" rx="12" class="head"/>
+  <text x="100" y="180" fill="white" style="fill:white;font-size:17px;font-weight:700">USER BACKBONE</text>
+  <text x="286" y="180" fill="white" style="fill:white;font-size:19px;font-weight:700">Discover clubs &amp; events</text>
+  <text x="610" y="180" fill="white" style="fill:white;font-size:19px;font-weight:700">Publish trusted events</text>
+  <text x="928" y="180" fill="white" style="fill:white;font-size:19px;font-weight:700">Reserve a place</text>
+  <text x="1210" y="180" fill="white" style="fill:white;font-size:19px;font-weight:700">Plan &amp; attend</text>
+  <rect x="70" y="220" width="1460" height="505" rx="16" fill="#fff" stroke="#dbe3ed"/>
+  <text x="94" y="256" class="label">MVP · walking skeleton and essential rules</text>
+  <text x="94" y="285" class="small">Student · Club Admin · Student Affairs Officer</text>
+  <line x1="435" y1="240" x2="435" y2="706" class="line"/><line x1="790" y1="240" x2="790" y2="706" class="line"/><line x1="1145" y1="240" x2="1145" y2="706" class="line"/>
+  <!-- MVP story cards -->
+  <g filter="url(#shadow)">
+   <rect x="94" y="310" width="310" height="92" rx="11" class="must"/><text x="112" y="337" class="id">HUB-01 · 3 pts</text><text x="112" y="365" class="story"><tspan x="112">View club page and</tspan><tspan x="112" dy="21">description</tspan></text>
+   <rect x="94" y="416" width="310" height="92" rx="11" class="must"/><text x="112" y="443" class="id">HUB-02 · 2 pts</text><text x="112" y="471" class="story"><tspan x="112">Browse upcoming approved</tspan><tspan x="112" dy="21">events</tspan></text>
+   <rect x="454" y="310" width="310" height="92" rx="11" class="must"/><text x="472" y="337" class="id">HUB-03 · 3 pts</text><text x="472" y="365" class="story"><tspan x="472">Admin submits event</tspan><tspan x="472" dy="21">for review</tspan></text>
+   <rect x="454" y="416" width="310" height="92" rx="11" class="must"/><text x="472" y="443" class="id">HUB-04 · 3 pts</text><text x="472" y="471" class="story"><tspan x="472">Officer approves or</tspan><tspan x="472" dy="21">rejects event</tspan></text>
+   <rect x="454" y="522" width="310" height="92" rx="11" class="must"/><text x="472" y="549" class="id">HUB-05 · 2 pts</text><text x="472" y="577" class="story"><tspan x="472">Only approved events</tspan><tspan x="472" dy="21">are published</tspan></text>
+   <rect x="814" y="310" width="310" height="92" rx="11" class="must"/><text x="832" y="337" class="id">HUB-06 · 3 pts</text><text x="832" y="365" class="story"><tspan x="832">RSVP reserves an</tspan><tspan x="832" dy="21">available seat</tspan></text>
+   <rect x="814" y="416" width="310" height="92" rx="11" class="must"/><text x="832" y="443" class="id">HUB-07 · 3 pts</text><text x="832" y="471" class="story"><tspan x="832">Join waiting list when</tspan><tspan x="832" dy="21">event is full</tspan></text>
+   <rect x="814" y="522" width="310" height="92" rx="11" class="must"/><text x="832" y="549" class="id">HUB-08 · 5 pts</text><text x="832" y="577" class="story"><tspan x="832">Cancellation promotes</tspan><tspan x="832" dy="21">first person waiting</tspan></text>
+   <rect x="1169" y="310" width="310" height="92" rx="11" class="must"/><text x="1187" y="337" class="id">HUB-09 · 3 pts</text><text x="1187" y="365" class="story"><tspan x="1187">See confirmed and wait-list</tspan><tspan x="1187" dy="21">events in My Events</tspan></text>
+   <rect x="1169" y="416" width="310" height="92" rx="11" class="must"/><text x="1187" y="443" class="id">HUB-10 · 3 pts</text><text x="1187" y="471" class="story"><tspan x="1187">Admin edits or cancels</tspan><tspan x="1187" dy="21">their event</tspan></text>
+  </g>
+  <line x1="80" y1="650" x2="1515" y2="650" stroke="#257942" stroke-width="4" stroke-dasharray="12 8"/>
+  <rect x="95" y="630" width="155" height="38" rx="19" fill="#257942"/><text x="116" y="655" style="fill:white;font-size:15px;font-weight:800">MVP LINE</text>
+  <rect x="70" y="750" width="1460" height="170" rx="16" fill="#fff" stroke="#dbe3ed"/>
+  <text x="94" y="787" class="label">After MVP · ordered stretch candidates</text>
+  <rect x="94" y="810" width="315" height="82" rx="10" class="stretch"/><text x="110" y="835" class="id">HUB-11 · 2 pts · SHOULD</text><text x="110" y="863" class="story">Filter events by club</text>
+  <rect x="430" y="810" width="315" height="82" rx="10" class="stretch"/><text x="446" y="835" class="id">HUB-12 · 2 pts · SHOULD</text><text x="446" y="863" class="story">Show date, venue, seats left</text>
+  <rect x="766" y="810" width="230" height="82" rx="10" class="stretch"/><text x="782" y="835" class="id">HUB-13 · 5 pts · COULD</text><text x="782" y="863" class="story">Door check-in</text>
+  <rect x="1017" y="810" width="230" height="82" rx="10" class="stretch"/><text x="1033" y="835" class="id">HUB-14 · 3 pts · COULD</text><text x="1033" y="863" class="story">Membership request</text>
+  <rect x="1268" y="810" width="238" height="82" rx="10" class="stretch"/><text x="1284" y="835" class="id">HUB-15 · 3 pts · COULD</text><text x="1284" y="863" class="story">Event reminder</text>
+  <text x="70" y="960" class="small">Digital story-map draft for team review · 15 stories · 45 candidate points · Print and photograph the agreed team map if the instructor specifically requires a workshop photo.</text>
+</svg>

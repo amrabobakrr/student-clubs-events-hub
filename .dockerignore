@@ -1,0 +1,9 @@
+.git
+.venv
+node_modules
+**/node_modules
+client/dist
+server/data.json
+coverage
+docs
+lab6

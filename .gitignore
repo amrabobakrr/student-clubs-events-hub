@@ -1,7 +1,14 @@
-.venv/
+﻿.venv/
 __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
 *.py[cod]
 /lab7- code/
+
+# JavaScript app dependencies and generated artifacts
+node_modules/
+client/dist/
+server/data.json
+coverage/
+.env
