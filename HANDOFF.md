@@ -32,13 +32,13 @@ Verification run from that staging directory on 2026-12-06:
 - `npm run coverage` — 10/10 Node API tests passed; **97.21% line coverage** for `server/index.js` (80% threshold configured).
 - `npm run build` — Vite production build passed.
 - `python -m behave` — **6 Gherkin scenarios, 22 steps, all passed**.
-- `Dockerfile`, `.dockerignore`, `render.yaml`, and GitHub Actions CI workflow are prepared. Docker build and public deployment have not been verified. Docker Desktop's daemon was unavailable during this session.
+- `Dockerfile`, `.dockerignore`, `render.yaml`, and GitHub Actions CI workflow are prepared. A Docker image build was attempted but did not complete: Docker's credential helper failed with a paging-file error while reading base-image metadata. No image or public deployment is verified.
 
 The event rule to explain is: approved events with no free seats put new RSVPs into a waitlist; when a confirmed attendee cancels, the earliest waiting attendee is promoted and notified.
 
 ## Jira state and important evidence gaps (do not invent)
 
-- The live Jira board now has Sprints 1–4 and a goal on each. Sprint 1 has 4 issues / 9 points, all To Do; 11 issues / 36 points remain in backlog. Sprints 2–4 currently have goals but **no issues assigned**. Sprint goals are planning text, not evidence that the Sprints happened. A current full-board screenshot is `docs/project/jira-board-sprints.png`.
+- The live Jira board has Sprints 1–4 with goals and all 15 stories assigned: Sprint 1 has 4 issues / 9 points; Sprint 2 has HUB-03, HUB-04 and HUB-10 (9 points); Sprint 3 has HUB-06 and HUB-07 (6 points); Sprint 4 has HUB-08 and HUB-09 (8 points); 4 stretch stories / 13 points remain in backlog. Every issue is still To Do; no Sprint has been started and dates are unset. These are planned sprint scopes, not evidence that Sprints 1–4 were completed. A current full-board screenshot is `docs/project/jira-board-sprints.png`.
 - Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. Assign candidate backlog issues to future Sprints only after the team agrees; do not invent dates. The attached `docs/week4/forecast.md` explicitly describes a scenario forecast, not measured velocity.
 - Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. The practical next Jira work is to agree and create Sprint 2–4 with goals and story scope, then use genuine work/status data. Existing S1 details need review against actual progress.
 - `docs/project/feedback.md` is a blank evidence template. The team must collect and record feedback from at least 3 real users; derive at least 2 stories from findings and demonstrate delivery in Sprint 4.
