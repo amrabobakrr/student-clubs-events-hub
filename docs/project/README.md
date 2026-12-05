@@ -32,4 +32,4 @@ The server stores demo data in `server/data.json` by default. Set `DATA_FILE` to
 
 ## Evidence and status
 
-See `docs/project/handoff.md` for the verified repository location, acceptance checklist, and remaining team actions. Planning artifacts are in `docs/week4/`.
+See `HANDOFF.md` for the verified repository location, acceptance checklist, and remaining team actions. The AI use log is `docs/ai-log.md`; planning artifacts are in `docs/week4/`.
