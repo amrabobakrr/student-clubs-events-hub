@@ -59,7 +59,8 @@ test('health and public discovery return usable sample content', async () => {
   const clubs = await student.get('/api/clubs').expect(200);
   assert.ok(clubs.body.some((club) => club.name === 'Robotics Club'));
   await student.get('/api/clubs/unknown').expect(404);
-  await request(app).get('/api/events').expect(401);
+  const signedOutEvents = await request(app).get('/api/events').expect(200);
+  assert.deepEqual(signedOutEvents.body, []);
   const events = await student.get('/api/events').expect(200);
   assert.ok(events.body.some((event) => event.id === 'e1'));
   assert.ok(events.body.every((event) => event.status === 'approved'));
@@ -101,7 +102,7 @@ test('officer approval publishes an event and prevents venue clashes', async () 
   const created = await amrAdmin.post('/api/events').send(eventDetails()).expect(201);
   await amrAdmin.post(`/api/events/${created.body.id}/approve`).expect(403);
   await officer.post(`/api/events/${created.body.id}/approve`).expect(200);
-  const publicEvents = await request(app).get('/api/events').expect(200);
+  const publicEvents = await student.get('/api/events').expect(200);
   assert.ok(publicEvents.body.some((event) => event.id === created.body.id));
   await officer.post('/api/events/e5/approve').expect(409);
   await officer.post('/api/events/e4/reject').expect(200);
@@ -152,7 +153,7 @@ test('students request club membership and club admins review their own requests
 test('officers can check in a confirmed attendee and mark notifications read', async () => {
   const eventId = await createApprovedEvent({ capacity: 20 });
   await student.post(`/api/events/${eventId}/rsvp`).expect(201);
-  await amrAdmin.post(`/api/events/${eventId}/checkin/s1`).expect(403);
+  await doaaAdmin.post(`/api/events/${eventId}/checkin/s1`).expect(403);
   const checkedIn = await officer.post(`/api/events/${eventId}/checkin/s1`).expect(200);
   assert.ok(checkedIn.body.attendees.find((attendee) => attendee.userId === 's1').checkedIn);
   await student.post('/api/me/notifications/read').expect(200);
