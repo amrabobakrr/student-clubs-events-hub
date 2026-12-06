@@ -34,3 +34,7 @@ The student demo usernames are `mohab`, `yassin`, `adham`, and `moamen`. Mohab h
 | HUB-19 register a student account | Sign-in page > Create an account; new accounts receive student-only access |
 
 Demo authentication is session-based and uses sample accounts. Replace it with production identity management before real deployment.
+
+## Vercel demo deployment
+
+The root `index.js` exports the Express API as a Vercel Function. `vercel.json` builds the Vite client and copies its static assets into `public/` for Vercel's CDN. The current JSON database and in-memory sessions are demo-only on Vercel: `/tmp` and function memory can reset between instances or cold starts. Do not use real student data. A stable deployment needs a managed database and shared session storage.

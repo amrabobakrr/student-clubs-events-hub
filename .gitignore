@@ -12,3 +12,4 @@ client/dist/
 server/data.json
 coverage/
 .env
+/public/
