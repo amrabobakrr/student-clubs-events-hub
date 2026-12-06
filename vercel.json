@@ -1,3 +1,17 @@
 {
-  "buildCommand": "npm run install:all && npm run build && node scripts/prepare-vercel.mjs"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "client",
+      "framework": "vite"
+    },
+    "api": {
+      "root": "server",
+      "framework": "express"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
 }

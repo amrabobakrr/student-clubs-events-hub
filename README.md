@@ -37,4 +37,4 @@ Demo authentication is session-based and uses sample accounts. Replace it with p
 
 ## Vercel demo deployment
 
-The root `index.js` exports the Express API as a Vercel Function. `vercel.json` builds the Vite client and copies its static assets into `public/` for Vercel's CDN. The current JSON database and in-memory sessions are demo-only on Vercel: `/tmp` and function memory can reset between instances or cold starts. Do not use real student data. A stable deployment needs a managed database and shared session storage.
+Vercel serves the Vite client and Express API as two services on one project URL, routed by `vercel.json`. The JSON database and in-memory sessions are demo-only on Vercel: `/tmp` and function memory can reset between instances or cold starts. Do not use real student data. A stable deployment needs a managed database and shared session storage.

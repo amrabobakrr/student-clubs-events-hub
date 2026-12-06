@@ -5,7 +5,9 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
+const DB_FILE = process.env.DATA_FILE || (process.env.VERCEL
+  ? '/tmp/student-clubs-hub/data.json'
+  : path.join(__dirname, 'data.json'));
 const REMINDER_HOURS = 24;
 const SESSION_COOKIE = 'clubs_hub_session';
 const SESSION_LIFETIME_MS = 8 * 60 * 60 * 1000;
@@ -468,6 +470,6 @@ if (fs.existsSync(clientDist)) {
 export default app;
 
 const PORT = process.env.PORT || 3001;
-if (process.env.RUN_AS_LIBRARY !== '1') {
+if (process.env.RUN_AS_LIBRARY !== '1' && !process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => console.log(`Student Clubs & Events Hub running on port ${PORT}`));
 }
