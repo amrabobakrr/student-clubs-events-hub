@@ -90,6 +90,7 @@ function Discover({ me, act, openClub, tick }) {
   const [clubs, setClubs] = useState([]);
   const [events, setEvents] = useState([]);
   const [filter, setFilter] = useState('');
+  const selectedClub = clubs.find((club) => club.id === filter);
   useEffect(() => { api.clubs().then(setClubs); }, [tick]);
   useEffect(() => { api.events(filter).then(setEvents); }, [tick, me?.id, filter]);
   return (
@@ -110,7 +111,13 @@ function Discover({ me, act, openClub, tick }) {
         ))}
       </div>
       {events.length === 0
-        ? <Empty>{filter ? 'This club has no approved upcoming events.' : 'No approved events yet. Check back soon.'}</Empty>
+        ? <Empty>
+          {me.role === 'student' && filter && selectedClub?.myMembership !== 'member'
+            ? selectedClub?.myMembership === 'pending'
+              ? 'Your membership request is pending. Club events will appear here after approval.'
+              : 'Request membership in this club to see its events.'
+            : filter ? 'This club has no approved upcoming events.' : 'No approved events for your club memberships yet.'}
+        </Empty>
         : events.map((e) => <EventCard key={e.id} e={e} me={me} act={act} onClub={openClub} />)}
     </>
   );
@@ -140,7 +147,13 @@ function ClubPage({ id, me, act, back, tick }) {
         </p>
       )}
       <h2>Upcoming events</h2>
-      {club.events.length === 0 ? <Empty>This club has no upcoming events.</Empty> :
+      {club.eventsRequireMembership ? (
+        <Empty>
+          {m === 'pending'
+            ? 'Your membership request is pending. Club events will appear here after approval.'
+            : 'Approved club events are visible to members. Request membership to see them.'}
+        </Empty>
+      ) : club.events.length === 0 ? <Empty>This club has no upcoming events.</Empty> :
         club.events.map((e) => <EventCard key={e.id} e={e} me={me} act={act} showClub={false} />)}
     </>
   );
@@ -290,13 +303,40 @@ function CheckIn({ me, act, tick }) {
   ));
 }
 
+function PasswordVisibilityButton({ visible, onToggle, label }) {
+  return (
+    <button
+      className="password-toggle"
+      type="button"
+      aria-label={`${visible ? 'Hide' : 'Show'} ${label}`}
+      aria-pressed={visible}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+        {!visible && <path d="m3 3 18 18" />}
+      </svg>
+    </button>
+  );
+}
+
 function LoginPage({ onLogin }) {
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const demoAccounts = [
-    { label: 'Student', username: 'student', password: 'student-demo-26' },
+    { label: 'Mohab', username: 'mohab', password: 'student-demo-26' },
+    { label: 'Yassin', username: 'yassin', password: 'student5-demo-26' },
+    { label: 'Adham', username: 'adham', password: 'student6-demo-26' },
+    { label: 'Moamen', username: 'moamen', password: 'student7-demo-26' },
     { label: 'Club Admin — Amr', username: 'amr.admin', password: 'amr-admin-demo-26' },
     { label: 'Club Admin — Dr Doaa', username: 'doaa.admin', password: 'doaa-admin-demo-26' },
     { label: 'Student Affairs — Dr Cherry', username: 'cherry.officer', password: 'cherry-officer-demo-26' }
@@ -304,10 +344,16 @@ function LoginPage({ onLogin }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (isRegistering && password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      const result = await api.login(username, password);
+      const result = isRegistering
+        ? await api.register(name, email, password)
+        : await api.login(username, password);
       onLogin(result.user);
     } catch (loginError) {
       setError(loginError.message);
@@ -320,28 +366,84 @@ function LoginPage({ onLogin }) {
     <main className="login-shell">
       <section className="login-card" aria-labelledby="login-title">
         <p className="eyebrow">Student Clubs &amp; Events Hub</p>
-        <h1 id="login-title">Sign in</h1>
-        <p className="lead">Sign in with a demo account to discover events or manage a club.</p>
+        <h1 id="login-title">{isRegistering ? 'Create a student account' : 'Sign in'}</h1>
+        <p className="lead">
+          {isRegistering
+            ? 'Register with your student email. New accounts receive student access.'
+            : 'Sign in with your account to discover events or manage a club.'}
+        </p>
         <form className="form login-form" onSubmit={submit}>
-          <label htmlFor="username">Username
-            <input id="username" autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} />
-          </label>
-          <label htmlFor="password">Password
-            <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-          </label>
+          {isRegistering ? (
+            <>
+              <label htmlFor="registration-name">Full name
+                <input id="registration-name" autoComplete="name" minLength={2} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} />
+              </label>
+              <label htmlFor="registration-email">Student email
+                <input id="registration-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
+              </label>
+              <label htmlFor="registration-password">Password
+                <span className="password-field">
+                  <input id="registration-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} />
+                  <PasswordVisibilityButton visible={showPassword} onToggle={() => setShowPassword(!showPassword)} label="password" />
+                </span>
+              </label>
+              <label htmlFor="confirm-password">Confirm password
+                <span className="password-field">
+                  <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} maxLength={128} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+                  <PasswordVisibilityButton visible={showConfirmPassword} onToggle={() => setShowConfirmPassword(!showConfirmPassword)} label="confirm password" />
+                </span>
+              </label>
+            </>
+          ) : (
+            <>
+              <label htmlFor="username">Username or student email
+                <input id="username" autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} />
+              </label>
+              <label htmlFor="password">Password
+                <span className="password-field">
+                  <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+                  <PasswordVisibilityButton visible={showPassword} onToggle={() => setShowPassword(!showPassword)} label="password" />
+                </span>
+              </label>
+            </>
+          )}
           {error && <p className="err" role="alert">{error}</p>}
-          <button className="primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          <button className="primary" disabled={busy}>
+            {busy ? (isRegistering ? 'Creating account…' : 'Signing in…') : (isRegistering ? 'Create account' : 'Sign in')}
+          </button>
         </form>
-        <div className="demo-accounts">
-          <h2>Demo accounts</h2>
-          <div className="actions">
-            {demoAccounts.map((account) => (
-              <button key={account.username} className="ghost" type="button" onClick={() => { setUsername(account.username); setPassword(account.password); setError(''); }}>
-                {account.label}
-              </button>
-            ))}
+        <p className="auth-switch">
+          {isRegistering ? 'Already registered?' : 'New student?'}
+          {' '}
+          <button className="link" type="button" onClick={() => { setIsRegistering(!isRegistering); setError(''); }}>
+            {isRegistering ? 'Back to sign in' : 'Create an account'}
+          </button>
+        </p>
+        {!isRegistering && (
+          <div className="demo-accounts">
+            <h2>Demo accounts</h2>
+            <div className="actions">
+              {demoAccounts.map((account) => (
+                <button key={account.username} className="ghost" type="button" onClick={() => { setUsername(account.username); setPassword(account.password); setError(''); }}>
+                  {account.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function SignedOutPage({ onSignIn }) {
+  return (
+    <main className="login-shell">
+      <section className="login-card signed-out-card" aria-labelledby="signed-out-title">
+        <p className="eyebrow">Student Clubs &amp; Events Hub</p>
+        <h1 id="signed-out-title">You are signed out</h1>
+        <p className="lead">Your session has ended. Sign in again when you are ready to continue.</p>
+        <button className="primary" onClick={onSignIn}>Sign in again</button>
       </section>
     </main>
   );
@@ -350,6 +452,8 @@ function LoginPage({ onLogin }) {
 export default function App() {
   const [me, setMe] = useState(undefined);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [tab, setTab] = useState('discover');
   const [clubId, setClubId] = useState(null);
   const [tick, setTick] = useState(0);
@@ -374,13 +478,25 @@ export default function App() {
 
   const openClub = (id) => { setTab('discover'); setClubId(id); window.scrollTo(0, 0); };
   const signOut = async () => {
-    await api.logout();
-    setMe(null);
-    setTab('discover');
-    setClubId(null);
+    setSigningOut(true);
+    try {
+      await api.logout();
+      setMe(null);
+      setSignedOut(true);
+      setUnread(0);
+      setTab('discover');
+      setClubId(null);
+    } catch (error) {
+      flash(error.message, true);
+    } finally {
+      setSigningOut(false);
+    }
   };
   if (checkingSession) return <main className="login-shell"><p role="status">Checking your session…</p></main>;
-  if (!me) return <LoginPage onLogin={(user) => { setMe(user); setTab('discover'); }} />;
+  if (!me) {
+    if (signedOut) return <SignedOutPage onSignIn={() => setSignedOut(false)} />;
+    return <LoginPage onLogin={(user) => { setMe(user); setSignedOut(false); setTab('discover'); }} />;
+  }
 
   const tabs = [['discover', 'Discover'],
     ...(me.role === 'student' ? [['mine', unread ? `My events (${unread})` : 'My events']] : []),
@@ -391,7 +507,7 @@ export default function App() {
     <>
       <header>
         <div className="brand">Campus Clubs</div>
-        <div className="who"><span>Signed in as <strong>{me.name}</strong></span><button className="header-signout" onClick={signOut}>Sign out</button></div>
+        <div className="who"><span>Signed in as <strong>{me.name}</strong></span><button className="header-signout" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button></div>
       </header>
       <nav>
         {tabs.map(([k, label]) => (

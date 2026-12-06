@@ -75,9 +75,16 @@ Story,"Request club membership","As a student, I want to request membership in a
 
 Acceptance criteria:
 - Given the student is not a member and has no pending request, when they request membership, then one pending request is recorded.
-- Given a duplicate request is submitted, then no second pending request is created.",Medium,3
+- Given a duplicate request is submitted, then no second pending request is created.
+- Given a student is not an approved member of a club, when they browse its events, then those events are hidden and the page explains that approved membership is required.
+- Given a student's request is pending or declined, when they browse that club's events, then its events remain hidden until the request is approved.
+- Given a student's membership is approved, when they browse the club and Discover, then its approved upcoming events are visible and can be RSVP'd to.",Medium,3
 Story,"Send event reminder","As a student with a confirmed RSVP, I want a reminder before the event so that I do not forget to attend.
 
 Acceptance criteria:
 - Given a student has a confirmed RSVP and reminder time is reached, then one reminder is sent for the event.
 - Given a student is only wait-listed, then no confirmed-attendee reminder is sent.",Medium,3
+Story,"HUB-16 Sign out securely","As a signed-in user, I want to sign out securely so that my session ends when I stop using a shared device. Acceptance criteria: Given I am signed in, when I choose Sign out, then the app requests logout, revokes my active session, and clears the session cookie; given logout succeeds, when I request protected information with the old session, then the server returns 401 Unauthorized; given logout fails, when the app receives the error, then I remain signed in and see an error message.",Highest,2
+Story,"HUB-17 Confirm sign out and return to sign in","As a user who has signed out, I want confirmation and a safe way back to sign in. Acceptance criteria: Given my logout request succeeds, when the signed-out screen appears, then it confirms that I am signed out and does not show private data; given I am on the signed-out screen, when I select Sign in again, then the sign-in form appears; given I return to the sign-in form, when I enter valid credentials, then I see only the views permitted for my role.",Highest,2
+Story,"HUB-18 Sign in with a demo account","As a demo user, I want to sign in with my assigned username and password so that I can access features for my role. Acceptance criteria: Given an active demo account exists, when the user enters the correct credentials, then an authenticated session is created and the app for the user's role is shown; given unknown or incorrect credentials, when sign-in is submitted, then access is denied with an error and no session is created; given an active session, when the app is refreshed, then the session is restored.",Highest,3
+Story,"HUB-19 Register a student account","As a new student, I want to register with my name, email and password so that I can access student features. Acceptance criteria: Given a new student enters a valid name, email address and password, when they submit registration, then a unique student account is created and they are signed in with student-only access; given an email address is already registered or a field is invalid, when registration is submitted, then a clear error is shown and no account is created; given the student signs out and returns with the registered email and password, then student access is restored.",Highest,5

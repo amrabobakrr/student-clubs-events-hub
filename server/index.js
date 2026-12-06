@@ -13,10 +13,10 @@ const sessions = new Map();
 
 // These accounts use sample data only; they are for the class demonstration.
 const demoAccounts = [
-  { username: 'student', password: 'student-demo-26', userId: 's1' },
-  { username: 'student2', password: 'student2-demo-26', userId: 's2' },
-  { username: 'student3', password: 'student3-demo-26', userId: 's3' },
-  { username: 'student4', password: 'student4-demo-26', userId: 's4' },
+  { username: 'mohab', password: 'student-demo-26', userId: 's1' },
+  { username: 'yassin', password: 'student5-demo-26', userId: 's5' },
+  { username: 'adham', password: 'student6-demo-26', userId: 's6' },
+  { username: 'moamen', password: 'student7-demo-26', userId: 's7' },
   { username: 'amr.admin', password: 'amr-admin-demo-26', userId: 'a1' },
   { username: 'doaa.admin', password: 'doaa-admin-demo-26', userId: 'a2' },
   { username: 'cherry.officer', password: 'cherry-officer-demo-26', userId: 'o1' }
@@ -58,10 +58,13 @@ function seed() {
   return {
     nextId: 100,
     users: [
-      { id: 's1', name: 'Student Demo', role: 'student' },
+      { id: 's1', name: 'Mohab', role: 'student' },
       { id: 's2', name: 'Omar Khaled', role: 'student' },
       { id: 's3', name: 'Lina Samir', role: 'student' },
       { id: 's4', name: 'Karim Adel', role: 'student' },
+      { id: 's5', name: 'Yassin', role: 'student' },
+      { id: 's6', name: 'Adham', role: 'student' },
+      { id: 's7', name: 'Moamen', role: 'student' },
       { id: 'a1', name: 'Amr Abobakr (Robotics admin)', role: 'admin', clubId: 'c1' },
       { id: 'a2', name: 'Dr Doaa Amin (Photography admin)', role: 'admin', clubId: 'c2' },
       { id: 'o1', name: 'Dr Cherry Aly (Student Affairs)', role: 'officer' }
@@ -71,7 +74,13 @@ function seed() {
       { id: 'c2', name: 'Photography Society', description: 'Photo walks, editing sessions and an annual campus exhibition.' },
       { id: 'c3', name: 'Debate Union', description: 'Practice argument and public speaking in friendly weekly rounds.' }
     ],
-    memberships: [{ id: 'm1', clubId: 'c2', userId: 's3', status: 'pending', at: new Date().toISOString() }],
+    memberships: [
+      { id: 'm-demo-s1', clubId: 'c1', userId: 's1', status: 'member', at: new Date().toISOString() },
+      { id: 'm-demo-s2', clubId: 'c1', userId: 's2', status: 'member', at: new Date().toISOString() },
+      { id: 'm-demo-s3', clubId: 'c1', userId: 's3', status: 'member', at: new Date().toISOString() },
+      { id: 'm-demo-s4', clubId: 'c1', userId: 's4', status: 'member', at: new Date().toISOString() },
+      { id: 'm1', clubId: 'c2', userId: 's3', status: 'pending', at: new Date().toISOString() }
+    ],
     notifications: [],
     events: [
       ev('e1', 'c1', 'Arduino basics workshop', 'Bring a laptop. We provide the boards and parts.', e1Start, 120, 'Lab 204', 3, 'approved',
@@ -88,6 +97,22 @@ let db = fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) :
 // migrate older data files
 db.memberships ||= [];
 db.notifications ||= [];
+[
+  { id: 's5', name: 'Yassin', role: 'student' },
+  { id: 's6', name: 'Adham', role: 'student' },
+  { id: 's7', name: 'Moamen', role: 'student' }
+].forEach((demoUser) => {
+  const existing = db.users.find((user) => user.id === demoUser.id);
+  if (existing) existing.name = demoUser.name;
+  else db.users.push(demoUser);
+});
+const mohab = db.users.find((user) => user.id === 's1');
+if (mohab) mohab.name = 'Mohab';
+['s1', 's2', 's3', 's4'].forEach((userId) => {
+  if (!db.memberships.some((membership) => membership.clubId === 'c1' && membership.userId === userId)) {
+    db.memberships.push({ id: `m-demo-${userId}`, clubId: 'c1', userId, status: 'member', at: new Date().toISOString() });
+  }
+});
 db.events.forEach((e) => { if (e.room && !e.venue) { e.venue = e.room; delete e.room; } });
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
@@ -98,6 +123,10 @@ const getEvent = (id) => db.events.find((e) => e.id === id);
 const endOf = (e) => new Date(e.start).getTime() + e.durationMin * 60000;
 const isUpcoming = (e) => endOf(e) > Date.now();
 const nameOf = (id) => db.users.find((u) => u.id === id)?.name;
+const isClubMember = (user, clubId) => user?.role === 'student' &&
+  db.memberships.some((membership) => membership.clubId === clubId && membership.userId === user.id && membership.status === 'member');
+const canViewClubEvents = (user, clubId) => Boolean(user) &&
+  (user.role !== 'student' || isClubMember(user, clubId));
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function notify(userId, eventId, type, message) {
   db.notifications.push({ id: 'n' + db.nextId++, userId, eventId, type, message, at: new Date().toISOString(), read: false });
@@ -181,18 +210,58 @@ app.post('/api/auth/login', (req, res) => {
   const username = String(req.body?.username || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
   const account = demoAccounts.find((item) => item.username === username);
-  const salt = `student-clubs-hub:${username || 'unknown'}`;
+  const registeredUser = account ? null : db.users.find((item) => item.email?.toLowerCase() === username);
+  const salt = account
+    ? `student-clubs-hub:${username || 'unknown'}`
+    : registeredUser?.passwordSalt || `student-clubs-hub:${username || 'unknown'}`;
   const candidate = scryptSync(password, salt, 64);
-  const expected = scryptSync(account?.password || 'invalid-demo-password', salt, 64);
-  if (!account || !timingSafeEqual(candidate, expected)) {
+  const expected = account
+    ? scryptSync(account.password, salt, 64)
+    : registeredUser?.passwordHash
+      ? Buffer.from(registeredUser.passwordHash, 'hex')
+      : scryptSync('invalid-demo-password', salt, 64);
+  const passwordMatches = expected.length === candidate.length && timingSafeEqual(candidate, expected);
+  if ((!account && !registeredUser) || !passwordMatches) {
     return res.status(401).json({ error: 'Username or password is incorrect.' });
   }
-  const user = db.users.find((item) => item.id === account.userId);
+  const user = account ? db.users.find((item) => item.id === account.userId) : registeredUser;
   if (!user) return res.status(401).json({ error: 'This demo account is unavailable.' });
   const token = randomBytes(32).toString('hex');
   sessions.set(token, { userId: user.id, expiresAt: Date.now() + SESSION_LIFETIME_MS });
   setSessionCookie(res, token);
   res.json({ user: safeUser(user) });
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const fields = {};
+  if (name.length < 2 || name.length > 80) fields.name = 'Enter a name between 2 and 80 characters.';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.email = 'Enter a valid student email address.';
+  if (password.length < 8 || password.length > 128) fields.password = 'Use a password between 8 and 128 characters.';
+  if (Object.keys(fields).length) return res.status(400).json({ error: 'Check the registration details.', fields });
+  if (db.users.some((user) => user.email?.toLowerCase() === email)) {
+    return res.status(409).json({ error: 'An account with this email already exists.' });
+  }
+
+  const passwordSalt = randomBytes(16).toString('hex');
+  const passwordHash = scryptSync(password, passwordSalt, 64).toString('hex');
+  const user = {
+    id: `s${db.nextId++}`,
+    name,
+    email,
+    role: 'student',
+    passwordSalt,
+    passwordHash
+  };
+  db.users.push(user);
+  save();
+
+  const token = randomBytes(32).toString('hex');
+  sessions.set(token, { userId: user.id, expiresAt: Date.now() + SESSION_LIFETIME_MS });
+  setSessionCookie(res, token);
+  res.status(201).json({ user: safeUser(user) });
 });
 
 app.get('/api/auth/me', (req, res) => {
@@ -210,21 +279,29 @@ app.post('/api/auth/logout', (req, res) => {
 
 /* ----- clubs ----- */
 app.get('/api/clubs', (_req, res) =>
-  res.json(db.clubs.map((c) => ({ ...c, upcoming: db.events.filter((e) => e.clubId === c.id && e.status === 'approved' && isUpcoming(e)).length }))));
+  res.json(db.clubs.map((c) => ({
+    ...c,
+    upcoming: db.events.filter((e) => e.clubId === c.id && e.status === 'approved' && isUpcoming(e)).length,
+    myMembership: _req.user?.role === 'student'
+      ? db.memberships.find((membership) => membership.clubId === c.id && membership.userId === _req.user.id)?.status ?? null
+      : undefined
+  }))));
 
 app.get('/api/clubs/:id', (req, res) => {
   const club = db.clubs.find((c) => c.id === req.params.id);
   if (!club) return res.status(404).json({ error: 'Club not found.' });
   const isAdmin = req.user?.role === 'admin' && req.user.clubId === club.id;
+  const mine = req.user?.role === 'student' && db.memberships.find((m) => m.clubId === club.id && m.userId === req.user.id);
+  const canSeeEvents = canViewClubEvents(req.user, club.id);
   const events = db.events
-    .filter((e) => e.clubId === club.id && isUpcoming(e) && (e.status === 'approved' || isAdmin))
+    .filter((e) => e.clubId === club.id && isUpcoming(e) && ((e.status === 'approved' && canSeeEvents) || (isAdmin && e.status !== 'cancelled')))
     .sort((a, b) => a.start.localeCompare(b.start))
     .map((e) => view(e, req.user));
-  const mine = req.user && db.memberships.find((m) => m.clubId === club.id && m.userId === req.user.id);
   res.json({
     ...club,
     events,
     myMembership: mine?.status ?? null,
+    eventsRequireMembership: req.user?.role === 'student' && mine?.status !== 'member',
     membershipRequests: isAdmin
       ? db.memberships.filter((m) => m.clubId === club.id && m.status === 'pending').map((m) => ({ ...m, name: nameOf(m.userId) }))
       : undefined
@@ -256,7 +333,7 @@ app.post('/api/memberships/:id/decide', need('admin'), wrap((req, res) => {
 /* ----- events ----- */
 app.get('/api/events', (req, res) =>
   res.json(db.events
-    .filter((e) => e.status === 'approved' && isUpcoming(e) && (!req.query.clubId || e.clubId === req.query.clubId))
+    .filter((e) => e.status === 'approved' && isUpcoming(e) && (!req.query.clubId || e.clubId === req.query.clubId) && canViewClubEvents(req.user, e.clubId))
     .sort((a, b) => a.start.localeCompare(b.start))
     .map((e) => view(e, req.user))));
 
@@ -323,6 +400,7 @@ app.post('/api/events/:id/reject', need('officer'), wrap((req, res) => {
 app.post('/api/events/:id/rsvp', need('student'), wrap((req, res) => {
   const e = getEvent(req.params.id);
   if (!e) return res.status(404).json({ error: 'Event not found.' });
+  if (!isClubMember(req.user, e.clubId)) return res.status(403).json({ error: 'Approved club membership is required to RSVP to this event.' });
   if (e.status !== 'approved') return res.status(400).json({ error: 'This event is not open for RSVPs.' });
   if (!isUpcoming(e)) return res.status(400).json({ error: 'This event has already finished.' });
   if (e.rsvps.some((r) => r.userId === req.user.id)) return res.status(409).json({ error: 'You already have an RSVP for this event.' });
@@ -366,7 +444,7 @@ app.post('/api/events/:id/checkin/:userId', need('admin', 'officer'), wrap((req,
 
 /* ----- student's own data ----- */
 app.get('/api/me/events', need('student'), (req, res) =>
-  res.json(db.events.filter((e) => e.rsvps.some((r) => r.userId === req.user.id) && isUpcoming(e))
+  res.json(db.events.filter((e) => e.rsvps.some((r) => r.userId === req.user.id) && isUpcoming(e) && isClubMember(req.user, e.clubId))
     .sort((a, b) => a.start.localeCompare(b.start)).map((e) => view(e, req.user))));
 
 app.get('/api/me/notifications', need('student'), (req, res) => {

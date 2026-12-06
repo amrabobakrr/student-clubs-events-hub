@@ -16,8 +16,11 @@ The points in [stories.md](stories.md) are a **draft baseline** prepared from th
 | HUB-02, HUB-05, HUB-11, HUB-12 | 2 each | A small read/filter/display slice with limited state changes. |
 | HUB-07, HUB-14, HUB-15 | 3 each | A bounded flow with duplicate or eligibility/timing edge cases. |
 | HUB-08, HUB-13 | 5 each | More coordination around ordering, repeat requests or attendance state; rule-focused tests are needed. |
+| HUB-16, HUB-17 | 2 each | Small session end and signed-out confirmation flows with clear recovery behavior. |
+| HUB-18 | 3 | A bounded credential check and role-scoped session flow with invalid-login handling. |
+| HUB-19 | 5 | Persistent account creation, uniqueness checks, password hashing and automatic sign-in. |
 
-**Total:** 45 points. **Must/MVP:** 30 points (HUB-01–HUB-10). **Should:** 4 points (HUB-11–HUB-12). **Could/stretch:** 11 points (HUB-13–HUB-15).
+**Total:** 57 points. **Must scope:** 42 points (HUB-01–HUB-10 and HUB-16–HUB-19). **Should:** 4 points (HUB-11–HUB-12). **Could/stretch:** 11 points (HUB-13–HUB-15).
 
 ## Readiness before estimation is final
 

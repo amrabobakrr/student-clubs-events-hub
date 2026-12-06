@@ -20,6 +20,8 @@ Demo roles: Amr Abobakr and Dr Doaa Amin are club admins; Dr Cherry Aly is the S
 
 When an approved event is full, a new RSVP joins the waitlist. When a confirmed attendee cancels, the earliest waiting student is promoted automatically.
 
+The demo app also provides session-based sign-in, secure sign-out, a signed-out confirmation screen, and student self-registration. New students must have approved membership in a club to see its events or RSVP. Jira stories SCEH-16 to SCEH-19 cover the authentication flows; SCEH-14 covers membership-based event visibility. Demo accounts are for coursework only.
+
 ## Local run
 
 Install dependencies with `npm run install:all`, then run `npm run dev`. The client and API are started together. Use `npm run verify` for lint, coverage, and production build. Run the Gherkin suite with `behave` after installing `behave` from `requirements.txt`.

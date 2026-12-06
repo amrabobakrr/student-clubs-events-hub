@@ -93,7 +93,15 @@ main { max-width: 860px; margin: 0 auto; padding: 0 1rem 4rem; }
 .eyebrow { margin: 0 0 .35rem; color: var(--blue); font-weight: 700; }
 .login-form { margin-top: 1.25rem; }
 .login-form button:disabled { opacity: .65; cursor: wait; }
+.auth-switch { margin: 1rem 0 0; text-align: center; }
+.password-field { display: block; position: relative; }
+.password-field input { width: 100%; padding-right: 2.8rem; }
+.password-toggle { position: absolute; top: 50%; right: .35rem; display: grid; width: 2rem; height: 2rem; place-items: center; padding: .25rem; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--soft); }
+.password-toggle:hover { background: var(--bg); color: var(--ink); }
+.password-toggle svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .demo-accounts { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .demo-accounts h2 { margin: 0; font-size: 1rem; }
 .demo-accounts .actions { margin-top: .5rem; }
 .header-signout { border: 1px solid #aeb8c2; border-radius: 7px; background: transparent; color: inherit; padding: .35rem .65rem; }
+.header-signout:disabled { opacity: .65; cursor: wait; }
+.signed-out-card .primary { margin-top: 1.25rem; }

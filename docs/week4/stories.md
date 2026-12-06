@@ -6,7 +6,7 @@
 
 **Rule from the project brief:** An event at capacity puts new RSVPs on a waiting list; when a confirmed attendee cancels, the first person waiting is promoted.
 
-**Prioritisation:** MoSCoW. Points use the Fibonacci scale (1, 2, 3, 5, 8); these are candidate estimates for team Planning Poker, not recorded Jira estimates or measured effort. The 15 stories exceed the brief's minimum of 15 and are sliced to be independently demonstrable. No story is estimated above 8.
+**Prioritisation:** MoSCoW. Points use the Fibonacci scale (1, 2, 3, 5, 8); these are candidate estimates for team Planning Poker, not measured effort. The 19 stories exceed the brief's minimum of 15 and are sliced to be independently demonstrable. No story is estimated above 8.
 
 ## Ordered backlog
 
@@ -27,8 +27,12 @@
 | 13 | HUB-13 | Could | Attendance | As an officer, I want to mark a confirmed attendee as checked in so that attendance can be recorded at the door. | 5 |
 | 14 | HUB-14 | Could | Club membership | As a student, I want to request membership in a club so that its admins can review my request. | 3 |
 | 15 | HUB-15 | Could | Notifications | As a student with a confirmed RSVP, I want a reminder before the event so that I do not forget to attend. | 3 |
+| 16 | HUB-16 | Must | Authentication | As a signed-in user, I want to sign out securely so that my session ends when I stop using a shared device. | 2 |
+| 17 | HUB-17 | Must | Authentication | As a user who has signed out, I want confirmation and a safe way back to sign in. | 2 |
+| 18 | HUB-18 | Must | Authentication | As a demo user, I want to sign in with my assigned username and password so that I can access features for my role. | 3 |
+| 19 | HUB-19 | Must | Authentication | As a new student, I want to register with my name, email and password so that I can access student features. | 5 |
 
-**Backlog total:** 45 points (Must: 30; Should: 4; Could: 11). Priorities and estimates should be confirmed by the Product Owner and whole team before importing to Jira.
+**Backlog total:** 57 points (Must: 42; Should: 4; Could: 11). Priorities and estimates should be confirmed by the Product Owner and whole team before importing to Jira. The Jira issues SCEH-16 to SCEH-19 map to HUB-16 to HUB-19 respectively; the added point values remain candidate estimates until the team confirms them.
 
 ## Acceptance criteria
 
@@ -108,11 +112,38 @@
 
 - Given a student is not already a member and has no pending request, when they request membership, then one pending request is recorded.
 - Given a duplicate request is submitted, when it is processed, then a second pending request is not created.
+- Given a student is not an approved member of a club, when they browse its events, then those events are hidden and the page explains that approved membership is required.
+- Given a student’s request is pending or declined, when they browse that club’s events, then its events remain hidden until the request is approved.
+- Given a student’s membership is approved, when they browse the club and Discover, then its approved upcoming events are visible and can be RSVP’d to.
 
 ### HUB-15 — Send an event reminder
 
 - Given a student has a confirmed RSVP for an event and the reminder time is reached, when reminders are processed, then one reminder is sent for that event.
 - Given a student is only on the waiting list, when reminders are processed, then no confirmed-attendee reminder is sent.
+
+### HUB-16 — Sign out securely
+
+- Given I am signed in, when I choose Sign out, then the app requests logout, revokes my active session, and clears the session cookie.
+- Given logout succeeds, when I request protected information with the old session, then the server returns 401 Unauthorized.
+- Given logout fails, when the app receives the error, then I remain signed in and see an error message.
+
+### HUB-17 — Confirm sign out and return to sign in
+
+- Given my logout request succeeds, when the signed-out screen appears, then it confirms that I am signed out and does not show private account or event data.
+- Given I am on the signed-out screen, when I select Sign in again, then the sign-in form appears.
+- Given I return to the sign-in form, when I enter valid credentials, then I can sign in again and see only the views permitted for my role.
+
+### HUB-18 — Sign in with a demo account
+
+- Given an active demo account exists, when the user enters the correct username and password, then the app creates an authenticated session and shows the app for that user's role.
+- Given the user enters an unknown username or incorrect password, when sign-in is submitted, then access is denied, an error is shown, and no authenticated session is created.
+- Given the user has an active session, when they refresh the app, then the session is restored; given no active session, when they open the app, then protected app features remain unavailable until sign-in.
+
+### HUB-19 — Register a student account
+
+- Given a new student enters a valid name, email address and password, when they submit registration, then a unique student account is created and they are signed in with student-only access.
+- Given an email address is already registered or a field is invalid, when registration is submitted, then a clear error is shown and no account is created.
+- Given a student account has been registered, when the student signs out and returns with that email and password, then their account is authenticated and student access is restored.
 
 ## Jira entry checklist
 

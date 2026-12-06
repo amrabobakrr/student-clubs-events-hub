@@ -16,6 +16,7 @@ async function req(method, url, body) {
 
 export const api = {
   login: (username, password) => req('POST', '/auth/login', { username, password }),
+  register: (name, email, password) => req('POST', '/auth/register', { name, email, password }),
   me: () => req('GET', '/auth/me'),
   logout: () => req('POST', '/auth/logout'),
   clubs: () => req('GET', '/clubs'),
