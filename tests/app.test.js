@@ -13,16 +13,22 @@ const { default: app } = await import('../server/index.js');
 
 const student = request.agent(app);
 const secondStudent = request.agent(app);
+const nonMember = request.agent(app);
 const amrAdmin = request.agent(app);
 const doaaAdmin = request.agent(app);
 const officer = request.agent(app);
 
 before(async () => {
-  await student.post('/api/auth/login').send({ username: 'student', password: 'student-demo-26' }).expect(200);
-  await secondStudent.post('/api/auth/login').send({ username: 'student2', password: 'student2-demo-26' }).expect(200);
+  await student.post('/api/auth/login').send({ username: 'mohab', password: 'student-demo-26' }).expect(200);
+  await secondStudent.post('/api/auth/login').send({ username: 'yassin', password: 'student5-demo-26' }).expect(200);
+  await nonMember.post('/api/auth/login').send({ username: 'moamen', password: 'student7-demo-26' }).expect(200);
   await amrAdmin.post('/api/auth/login').send({ username: 'amr.admin', password: 'amr-admin-demo-26' }).expect(200);
   await doaaAdmin.post('/api/auth/login').send({ username: 'doaa.admin', password: 'doaa-admin-demo-26' }).expect(200);
   await officer.post('/api/auth/login').send({ username: 'cherry.officer', password: 'cherry-officer-demo-26' }).expect(200);
+  await secondStudent.post('/api/clubs/c1/membership').expect(201);
+  const requestRecord = (await amrAdmin.get('/api/clubs/c1').expect(200)).body.membershipRequests
+    .find((item) => item.userId === 's5');
+  await amrAdmin.post(`/api/memberships/${requestRecord.id}/decide`).send({ decision: 'approve' }).expect(200);
 });
 
 after(() => rmSync(dataDirectory, { recursive: true, force: true }));
@@ -50,17 +56,19 @@ async function createApprovedEvent(overrides = {}) {
 
 test('health and public discovery return usable sample content', async () => {
   await request(app).get('/api/health').expect(200, { ok: true });
-  const clubs = await request(app).get('/api/clubs').expect(200);
+  const clubs = await student.get('/api/clubs').expect(200);
   assert.ok(clubs.body.some((club) => club.name === 'Robotics Club'));
-  await request(app).get('/api/clubs/unknown').expect(404);
-  const events = await request(app).get('/api/events').expect(200);
-  assert.ok(events.body.length >= 3);
+  await student.get('/api/clubs/unknown').expect(404);
+  await request(app).get('/api/events').expect(401);
+  const events = await student.get('/api/events').expect(200);
+  assert.ok(events.body.some((event) => event.id === 'e1'));
   assert.ok(events.body.every((event) => event.status === 'approved'));
+  assert.ok(!events.body.some((event) => event.id === 'e2'));
   assert.ok(!events.body.some((event) => event.id === 'e4'));
 });
 
 test('login rejects bad credentials, identifies the user, and logout clears the session', async () => {
-  await request(app).post('/api/auth/login').send({ username: 'student', password: 'wrong' }).expect(401);
+  await request(app).post('/api/auth/login').send({ username: 'mohab', password: 'wrong' }).expect(401);
   const signedOut = request.agent(app);
   await signedOut.get('/api/auth/me').expect(401);
   await signedOut.post('/api/auth/login').send({ username: 'amr.admin', password: 'amr-admin-demo-26' }).expect(200);
@@ -68,6 +76,7 @@ test('login rejects bad credentials, identifies the user, and logout clears the 
   assert.equal(me.body.user.name, 'Amr Abobakr (Robotics admin)');
   await signedOut.post('/api/auth/logout').expect(200);
   await signedOut.get('/api/auth/me').expect(401);
+  await signedOut.get('/api/events/pending').expect(401);
 });
 
 test('client-supplied user IDs cannot bypass role checks', async () => {
@@ -99,11 +108,12 @@ test('officer approval publishes an event and prevents venue clashes', async () 
 });
 
 test('students RSVP to an open seat and duplicate RSVPs are refused', async () => {
-  const response = await student.post('/api/events/e2/rsvp').expect(201);
+  const eventId = await createApprovedEvent({ capacity: 20 });
+  const response = await student.post(`/api/events/${eventId}/rsvp`).expect(201);
   assert.equal(response.body.myStatus, 'going');
   assert.equal(response.body.seatsLeft, 19);
-  await student.post('/api/events/e2/rsvp').expect(409);
-  await student.delete('/api/events/e2/rsvp').expect(200);
+  await student.post(`/api/events/${eventId}/rsvp`).expect(409);
+  await student.delete(`/api/events/${eventId}/rsvp`).expect(200);
 });
 
 test('full events queue students and promote the first waiting student after cancellation', async () => {
@@ -129,20 +139,21 @@ test('club admins can only edit their own pending events and can cancel them', a
 });
 
 test('students request club membership and club admins review their own requests', async () => {
-  const response = await student.post('/api/clubs/c1/membership').expect(201);
+  const response = await nonMember.post('/api/clubs/c1/membership').expect(201);
   assert.equal(response.body.status, 'pending');
-  await student.post('/api/clubs/c1/membership').expect(409);
+  await nonMember.post('/api/clubs/c1/membership').expect(409);
   const club = await amrAdmin.get('/api/clubs/c1').expect(200);
-  const membership = club.body.membershipRequests.find((item) => item.userId === 's1');
+  const membership = club.body.membershipRequests.find((item) => item.userId === 's7');
   assert.ok(membership);
   await doaaAdmin.post(`/api/memberships/${membership.id}/decide`).send({ decision: 'approve' }).expect(403);
   await amrAdmin.post(`/api/memberships/${membership.id}/decide`).send({ decision: 'approve' }).expect(200);
 });
 
 test('officers can check in a confirmed attendee and mark notifications read', async () => {
-  await student.post('/api/events/e2/rsvp').expect(201);
-  await amrAdmin.post('/api/events/e2/checkin/s1').expect(403);
-  const checkedIn = await officer.post('/api/events/e2/checkin/s1').expect(200);
+  const eventId = await createApprovedEvent({ capacity: 20 });
+  await student.post(`/api/events/${eventId}/rsvp`).expect(201);
+  await amrAdmin.post(`/api/events/${eventId}/checkin/s1`).expect(403);
+  const checkedIn = await officer.post(`/api/events/${eventId}/checkin/s1`).expect(200);
   assert.ok(checkedIn.body.attendees.find((attendee) => attendee.userId === 's1').checkedIn);
   await student.post('/api/me/notifications/read').expect(200);
 });
