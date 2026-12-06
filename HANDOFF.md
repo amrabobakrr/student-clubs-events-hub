@@ -24,7 +24,7 @@ Demo stakeholders supplied by the team: Amr Abobakr and Dr Doaa Amin (club admin
 
 ## Verified local implementation
 
-The implementation was staged in `C:\Users\PC\hub-implementation\project` and verified there. It includes a React/Vite front end and Express API, session-based demo sign-in, student/admin/officer role checks, event discovery, club membership requests, admin event submission/edit/cancel, officer approval and venue-clash check, student RSVP, capacity-limited FIFO waitlist promotion, notifications, check-in, and My Events.
+The app is a React/Vite front end and Express API with student/admin/officer roles, club membership requests, event approval and venue-clash checks, RSVP and FIFO waitlist promotion, notifications, check-in, My Events, sign-in, registration, and sign-out. It is deployed at `https://student-clubs-events-hub.vercel.app`. The live home page, Mohab sign-in, and event discovery were checked on 2026-12-06.
 
 Verification run from that staging directory on 2026-12-06:
 
@@ -32,22 +32,19 @@ Verification run from that staging directory on 2026-12-06:
 - `npm run coverage` — 10/10 Node API tests passed; **97.21% line coverage** for `server/index.js` (80% threshold configured).
 - `npm run build` — Vite production build passed.
 - `python -m behave` — **6 Gherkin scenarios, 22 steps, all passed**.
-- `Dockerfile`, `.dockerignore`, `render.yaml`, and GitHub Actions CI workflow are prepared. A Docker image build was attempted but did not complete: Docker's credential helper failed with a paging-file error while reading base-image metadata. No image or public deployment is verified.
+- GitHub Actions CI run `47596388376` passed lint, API coverage, Gherkin, Vite build, and Docker image build. Vercel deployment is live at `https://student-clubs-events-hub.vercel.app`; its JSON data in `/tmp` and in-memory sessions are demo-only and may reset on cold starts or across instances.
 
 The event rule to explain is: approved events with no free seats put new RSVPs into a waitlist; when a confirmed attendee cancels, the earliest waiting attendee is promoted and notified.
 
 ## Jira state and important evidence gaps (do not invent)
 
-- The live Jira board has Sprints 1–4 with goals. Sprints 1–4 contain 11 original stories / 32 points; four original stretch stories / 13 points remain in the backlog. Authentication and registration stories SCEH-16/HUB-16 (2 points), SCEH-17/HUB-17 (2 points), SCEH-18/HUB-18 (3 points), and SCEH-19/HUB-19 (5 points) are also To Do in the backlog. The full project has 19 stories / 57 candidate points; the backlog contains 8 issues / 25 points. All issues remain To Do, no Sprint has been started, and dates are unset. These are planned scopes, not evidence that Sprints 1–4 were completed. The full backlog and board screenshots were refreshed on 2026-12-06.
+- The live Jira board has Sprints 1–4 with goals, 11 stories / 32 points in Sprints, and 8 stories / 25 points in the backlog (19 stories / 57 points total). On 2026-12-06 all 19 stories were assigned in Jira across Yassin (19 points), Moamen (19 points), and Adham (19 points). All remain To Do; no Sprint has started and no dates are set. Assignments are planned work, not evidence of delivery or completed sprints.
 - Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. Assign candidate backlog issues to future Sprints only after the team agrees; do not invent dates. The attached `docs/week4/forecast.md` explicitly describes a scenario forecast, not measured velocity.
-- Do not mark Jira issues Done, create historical burndown/velocity, or claim completed Sprint goals/reviews/retros without the team's actual evidence. The practical next Jira work is to agree and create Sprint 2–4 with goals and story scope, then use genuine work/status data. Existing S1 details need review against actual progress.
 - `docs/project/feedback.md` is a blank evidence template. The team must collect and record feedback from at least 3 real users; derive at least 2 stories from findings and demonstrate delivery in Sprint 4.
 - `docs/project/definition-of-done.md`, `docs/project/demo-run-sheet.md`, and the required `docs/ai-log.md` are drafted. The team must review/adopt the DoD, record genuine Sprint 4 retro actions, rehearse the actual public demo, and keep the AI log accurate.
-- Each of the five members must make and explain their own real commit/PR. Never attribute another person's work to a member. The current inner repo history belongs to Amr and concerns Lab 6 only; this implementation has not yet been pushed.
+- Each of the five members must make and explain their own real commit/PR. Current Git history is authored only by Amr; there are no PRs, and GitHub branch protection is off. Do not attribute the current code to Yassin, Moamen, or Adham. Each developer needs a genuine contribution and review evidence.
 - The evaluation form at `D:\ECU\Level 4 first semester\Agile\agile-team-amr\Practical_Discussion_Evaluation_Form_Agile_SET312.pdf` requires team/group number, IDs, date, venue/time, repository URL, deployed URL and Jira link. IDs, group/team number and event details were not supplied. Leave Present, Parts A/B/C and examiner sign-off blank before the discussion as instructed by the lecturer.
-- GitHub write access was previously denied under the `amr7272` identity (403); user chose to switch to a write-enabled account, but access has not been verified. No credentials should be requested or written into files.
-- Commit `60182af` (`Build student clubs and events hub`) is in the nested local repository under Amr's configured identity. `git push -u origin main` was attempted and rejected: GitHub still authenticated as `amr7272`, which lacks write permission to `amrabobakrr/student-clubs-events-hub` (403). After the user signs Git Credential Manager into the authorized GitHub account, retry `git push -u origin main`.
-- The public demo is deployed at `https://student-clubs-events-hub.vercel.app` from commit `00449c1`; CI passed lint, API coverage, Gherkin, Vite build, and Docker build. The Vercel JSON database (`/tmp`) and in-memory sessions can reset on cold starts or across instances, so keep the public app demo-only and use no real student data. No custom domain or `v1.0` tag exists yet.
+- The public demo uses the Vercel-provided URL `https://student-clubs-events-hub.vercel.app`; no custom domain or `v1.0` tag exists yet.
 - Week 4 contains the digital `story-map.svg` with a labeled MVP line, but no real `story-map-photo.jpg`; team must take the actual workshop/map photo if the instructor still requires it.
 - The story map still depicts the original 15 discovery/event stories; HUB-16 through HUB-19 were added to the Jira backlog afterward and are not yet placed on the map. The team should review whether to extend the map and MVP line.
 - HUB-14 was expanded: students now see a club’s approved events only after their membership request is approved. Re-estimate the story with the team because its scope now includes event-list and RSVP authorization.
