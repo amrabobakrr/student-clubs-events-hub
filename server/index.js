@@ -1,7 +1,7 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,9 +11,61 @@ const DB_FILE = process.env.DATA_FILE || (process.env.VERCEL
 const REMINDER_HOURS = 24;
 const SESSION_COOKIE = 'clubs_hub_session';
 const SESSION_LIFETIME_MS = 8 * 60 * 60 * 1000;
-const sessions = new Map();
+const SESSION_SECRET = process.env.SESSION_SECRET ||
+  (process.env.NODE_ENV === 'production' ? null : 'local-development-session-secret');
+const revokedSessions = new Map();
 
-// These accounts use sample data only; they are for the class demonstration.
+// Session data is signed into the cookie so Vercel instances can verify it
+// without relying on a process-local session map.
+function createSessionToken(userId) {
+  if (!SESSION_SECRET) throw new Error('Session signing is not configured.');
+  const session = {
+    userId,
+    id: randomBytes(16).toString('hex'),
+    expiresAt: Date.now() + SESSION_LIFETIME_MS
+  };
+  const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
+  const signature = createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return payload + '.' + signature;
+}
+
+function sessionFrom(req) {
+  const cookiePart = req.headers.cookie?.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(SESSION_COOKIE + '='));
+  const value = cookiePart?.slice(SESSION_COOKIE.length + 1);
+  if (!value || !SESSION_SECRET) return null;
+
+  let token;
+  try {
+    token = decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+  const pieces = token.split('.');
+  if (pieces.length !== 2 || !pieces[0] || !pieces[1]) return null;
+  const [payload, signature] = pieces;
+
+  const expected = createHmac('sha256', SESSION_SECRET).update(payload).digest();
+  const supplied = Buffer.from(signature, 'base64url');
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return null;
+
+  let session;
+  try {
+    session = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  if (!session.id || !session.userId || session.expiresAt <= Date.now()) return null;
+  if (revokedSessions.has(session.id)) return null;
+
+  req.session = session;
+  return db.users.find((user) => user.id === session.userId) || null;
+}
+function setSessionCookie(res, token, maxAge = SESSION_LIFETIME_MS / 1000) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`);
+}
+
 const demoAccounts = [
   { username: 'mohab', password: 'student-demo-26', userId: 's1' },
   { username: 'yassin', password: 'student5-demo-26', userId: 's5' },
@@ -28,24 +80,6 @@ function safeUser(user) {
   if (!user) return null;
   const { id, name, role, clubId } = user;
   return { id, name, role, ...(clubId ? { clubId } : {}) };
-}
-
-function sessionFrom(req) {
-  const value = req.headers.cookie?.split(';').map((part) => part.trim())
-    .find((part) => part.startsWith(`${SESSION_COOKIE}=`))?.slice(SESSION_COOKIE.length + 1);
-  if (!value) return null;
-  const token = decodeURIComponent(value);
-  const session = sessions.get(token);
-  if (!session || session.expiresAt <= Date.now()) {
-    if (session) sessions.delete(token);
-    return null;
-  }
-  return db.users.find((user) => user.id === session.userId) || null;
-}
-
-function setSessionCookie(res, token, maxAge = SESSION_LIFETIME_MS / 1000) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`);
 }
 
 /* ---------- tiny JSON-file database ---------- */
@@ -228,8 +262,7 @@ app.post('/api/auth/login', (req, res) => {
   }
   const user = account ? db.users.find((item) => item.id === account.userId) : registeredUser;
   if (!user) return res.status(401).json({ error: 'This demo account is unavailable.' });
-  const token = randomBytes(32).toString('hex');
-  sessions.set(token, { userId: user.id, expiresAt: Date.now() + SESSION_LIFETIME_MS });
+  const token = createSessionToken(user.id);
   setSessionCookie(res, token);
   res.json({ user: safeUser(user) });
 });
@@ -260,8 +293,7 @@ app.post('/api/auth/register', (req, res) => {
   db.users.push(user);
   save();
 
-  const token = randomBytes(32).toString('hex');
-  sessions.set(token, { userId: user.id, expiresAt: Date.now() + SESSION_LIFETIME_MS });
+  const token = createSessionToken(user.id);
   setSessionCookie(res, token);
   res.status(201).json({ user: safeUser(user) });
 });
@@ -272,9 +304,12 @@ app.get('/api/auth/me', (req, res) => {
 });
 
 app.post('/api/auth/logout', (req, res) => {
-  const value = req.headers.cookie?.split(';').map((part) => part.trim())
-    .find((part) => part.startsWith(`${SESSION_COOKIE}=`))?.slice(SESSION_COOKIE.length + 1);
-  if (value) sessions.delete(decodeURIComponent(value));
+  if (req.session?.id) {
+    revokedSessions.set(req.session.id, req.session.expiresAt);
+    for (const [id, expiresAt] of revokedSessions) {
+      if (expiresAt <= Date.now()) revokedSessions.delete(id);
+    }
+  }
   setSessionCookie(res, '', 0);
   res.json({ ok: true });
 });
