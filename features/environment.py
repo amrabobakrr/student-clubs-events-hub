@@ -28,6 +28,21 @@ def before_all(context):
     else:
         raise RuntimeError("API server did not become ready")
 
+    fixture = Api(context.base_url)
+    assert fixture.login("mohab")[0] == 200
+    assert fixture.request("POST", "/api/clubs/c2/membership")[0] == 201
+    assert fixture.login("doaa.admin")[0] == 200
+    photography = fixture.request("GET", "/api/clubs/c2")[1]
+    photography_request = next(item for item in photography["membershipRequests"] if item["userId"] == "s1")
+    assert fixture.request("POST", f"/api/memberships/{photography_request['id']}/decide", {"decision": "approve"})[0] == 200
+
+    assert fixture.login("yassin")[0] == 200
+    assert fixture.request("POST", "/api/clubs/c1/membership")[0] == 201
+    assert fixture.login("amr.admin")[0] == 200
+    robotics = fixture.request("GET", "/api/clubs/c1")[1]
+    robotics_request = next(item for item in robotics["membershipRequests"] if item["userId"] == "s5")
+    assert fixture.request("POST", f"/api/memberships/{robotics_request['id']}/decide", {"decision": "approve"})[0] == 200
+
 
 def after_all(context):
     if getattr(context, "server", None):
@@ -58,9 +73,10 @@ class Api:
             raw = error.read()
             return error.code, __import__("json").loads(raw) if raw else None
 
-    def login(self, username="student"):
-        passwords = {"student": "student-demo-26", "student2": "student2-demo-26",
-                     "amr.admin": "amr-admin-demo-26", "cherry.officer": "cherry-officer-demo-26"}
+    def login(self, username="mohab"):
+        passwords = {"mohab": "student-demo-26", "yassin": "student5-demo-26", "moamen": "student7-demo-26",
+                     "amr.admin": "amr-admin-demo-26", "doaa.admin": "doaa-admin-demo-26",
+                     "cherry.officer": "cherry-officer-demo-26"}
         return self.request("POST", "/api/auth/login", {"username": username, "password": passwords[username]})
 
 

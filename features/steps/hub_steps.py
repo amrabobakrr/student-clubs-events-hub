@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from behave import given, when, then
 
 
-def signed_in(context, username="student"):
+def signed_in(context, username="mohab"):
     status, body = context.api.login(username)
     assert status == 200, body
 
@@ -97,9 +97,9 @@ def first_and_second_rsvp(context, first, second):
 
 @when("the confirmed student cancels")
 def confirmed_cancels(context):
-    signed_in(context, "student")
+    signed_in(context, "mohab")
     context.api.request("DELETE", f"/api/events/{context.event_id}/rsvp")
-    signed_in(context, "student2")
+    signed_in(context, "yassin")
     context.last = context.api.request("GET", "/api/me/events")
 
 
@@ -123,3 +123,15 @@ def request_pending(context):
 @then("access is denied")
 def access_denied(context):
     assert context.last[0] == 403
+
+
+@when("I sign out")
+def sign_out(context):
+    context.last = context.api.request("POST", "/api/auth/logout")
+
+
+@then("my session is ended")
+def session_ended(context):
+    assert context.last[0] == 200
+    assert context.api.request("GET", "/api/auth/me")[0] == 401
+    assert context.api.request("GET", "/api/events/pending")[0] == 401

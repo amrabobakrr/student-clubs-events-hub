@@ -21,16 +21,21 @@ Feature: Student Clubs & Events Hub
 
   Scenario: A full event waitlist promotes the earliest student
     Given I have created a one-seat approved event
-    When student "student" RSVPs and student "student2" joins the waitlist
+    When student "mohab" RSVPs and student "yassin" joins the waitlist
     And the confirmed student cancels
     Then the waiting student is promoted to "going"
 
   Scenario: My Events only shows my upcoming RSVPs
     Given I am signed in as a student
-    When I RSVP to event "Open debate night"
-    Then My Events contains "Open debate night"
+    When I RSVP to event "Golden hour photo walk"
+    Then My Events contains "Golden hour photo walk"
 
   Scenario: Students cannot use staff approval endpoints
     Given I am signed in as a student
     When I request the pending events queue
     Then access is denied
+
+  Scenario: Signing out revokes access to protected information
+    Given I am signed in as a student
+    When I sign out
+    Then my session is ended
